@@ -207,6 +207,7 @@ export class DouyinService {
           .split("?")[0]
           .trim()
           .split("/")
+          .filter(Boolean)
           .pop();
 
         logger.info("提取到视频ID", {
@@ -376,6 +377,9 @@ export class DouyinService {
         } else if (jsonData.loaderData[NOTE_ID_PAGE_KEY]) {
           originalVideoInfo = jsonData.loaderData[NOTE_ID_PAGE_KEY].videoInfoRes;
           logger.debug("使用笔记页面数据", { pageKey: NOTE_ID_PAGE_KEY, attempt });
+        } else if (jsonData.loaderData["video_page"]?.videoInfoRes) {
+          originalVideoInfo = jsonData.loaderData["video_page"].videoInfoRes;
+          logger.debug("使用video_page数据", { pageKey: "video_page", attempt });
         } else {
           const availableKeys = Object.keys(jsonData.loaderData || {});
           logger.error("无法从JSON中解析视频或图集信息", {
