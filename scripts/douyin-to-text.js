@@ -286,4 +286,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { DouyinTextExtractor };
+module.exports = { DouyinTextExtractor, main };

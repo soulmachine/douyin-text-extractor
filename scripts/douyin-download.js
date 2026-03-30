@@ -319,4 +319,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { DouyinDownloader };
+module.exports = { DouyinDownloader, main };
