@@ -459,4 +459,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { DouyinBatchProcessor };
+module.exports = { DouyinBatchProcessor, main };

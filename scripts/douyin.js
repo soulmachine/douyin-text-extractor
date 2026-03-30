@@ -7,9 +7,13 @@
  */
 
 const path = require("path");
-const { spawn } = require("child_process");
 
 require("dotenv").config();
+
+// Pre-require sub-commands so bun can bundle them
+const douyinToText = require("./douyin-to-text.js");
+const douyinDownload = require("./douyin-download.js");
+const douyinBatch = require("./douyin-batch.js");
 
 // 颜色配置
 const COLORS = {
@@ -140,37 +144,28 @@ function showCommandHelp(command) {
   }
 }
 
-// 执行子命令
+// 执行子命令（在进程内直接调用，支持编译为单一二进制）
 function executeCommand(command, args) {
-  let scriptPath;
+  // 重写 process.argv 让子命令正确解析参数
+  process.argv = [process.argv[0], command, ...args];
 
+  let mainFn;
   switch (command) {
     case "to-text":
-      scriptPath = path.join(__dirname, "douyin-to-text.js");
+      mainFn = douyinToText.main;
       break;
     case "download":
-      scriptPath = path.join(__dirname, "douyin-download.js");
+      mainFn = douyinDownload.main;
       break;
     case "batch":
-      scriptPath = path.join(__dirname, "douyin-batch.js");
+      mainFn = douyinBatch.main;
       break;
     default:
       log(`❌ 未知命令: ${command}`, "red");
       process.exit(1);
   }
 
-  // 启动子进程
-  const child = spawn("node", [scriptPath, ...args], {
-    stdio: "inherit", // 继承父进程的标准输入输出
-    cwd: process.cwd(),
-    env: process.env,
-  });
-
-  child.on("close", (code) => {
-    process.exit(code);
-  });
-
-  child.on("error", (error) => {
+  mainFn().catch((error) => {
     log(`❌ 执行命令失败: ${error.message}`, "red");
     process.exit(1);
   });
